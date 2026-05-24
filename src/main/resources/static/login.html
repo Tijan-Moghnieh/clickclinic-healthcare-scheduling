@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Login - ClickClinic</title>
+    <link rel="stylesheet" href="/styles.css">
+</head>
+<body class="auth-page">
+    <header class="topbar">
+        <a class="brand" href="/" aria-label="ClickClinic home">
+            <span class="brand-mark">+</span>
+            <span>ClickClinic</span>
+        </a>
+        <nav class="nav">
+            <a href="/">Home</a>
+            <a href="/register.html">Register</a>
+        </nav>
+    </header>
+
+    <main class="auth-layout">
+        <section class="auth-copy">
+            <p class="eyebrow">Welcome back</p>
+            <h1>Login to manage appointments.</h1>
+            <p class="lede">Patients, doctors, and nurses use the same secure login. Your role controls what you can access after JWT authentication.</p>
+        </section>
+
+        <form class="panel form-panel auth-card" id="loginForm">
+            <h2>Login</h2>
+            <label>Email<input type="email" name="email" required autocomplete="email" placeholder="patient@example.com"></label>
+            <label>Password<input type="password" name="password" required autocomplete="current-password" placeholder="Your password"></label>
+            <button class="button primary" type="submit">Login</button>
+            <p class="muted">Need an account? <a class="text-link" href="/register.html">Register here</a>.</p>
+        </form>
+    </main>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script src="/app.js"></script>
+</body>
+</html>

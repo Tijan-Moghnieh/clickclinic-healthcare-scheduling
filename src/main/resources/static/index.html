@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>ClickClinic</title>
+    <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+    <header class="topbar">
+            <a class="brand" href="/" aria-label="ClickClinic home">
+            <span class="brand-mark">+</span>
+            <span>ClickClinic</span>
+        </a>
+        <nav class="nav">
+            <a href="/">Home</a>
+            <a href="/login.html" data-public>Login</a>
+            <a href="/register.html" data-public>Register</a>
+            <a href="#dashboard" data-private>Dashboard</a>
+            <button class="link-button" id="logoutButton" data-private>Logout</button>
+        </nav>
+    </header>
+
+    <main>
+        <section class="hero" id="homeView">
+            <div class="hero-copy">
+                <p class="eyebrow">Healthcare scheduling system</p>
+                <h1>Book care, manage schedules, and keep teams aligned.</h1>
+                <p class="lede">A Java Spring Boot version of ClickClinic with PostgreSQL, REST APIs, JWT login, and role-based access for patients, doctors, and nurses.</p>
+                <div class="hero-actions">
+                    <a class="button primary" href="/register.html">Get started</a>
+                    <a class="button secondary" href="/login.html">Login</a>
+                    <a class="button secondary" href="#dashboard">Open dashboard</a>
+                </div>
+            </div>
+            <div class="hero-panel" aria-label="Appointment preview">
+                <div class="phone-shell">
+                    <div class="phone-head">
+                        <span></span>
+                        <span></span>
+                    </div>
+                    <div class="appointment-card active">
+                        <small>Today 10:30</small>
+                        <strong>Dr. Dana El Chami</strong>
+                        <span>Cardiology consultation</span>
+                    </div>
+                    <div class="appointment-card">
+                        <small>Checked in</small>
+                        <strong>Patient ready</strong>
+                        <span>Nurse workflow updated</span>
+                    </div>
+                    <div class="mini-grid">
+                        <span></span><span></span><span></span>
+                        <span></span><span></span><span></span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="dashboard-section" id="dashboardView">
+            <div class="dashboard-head">
+                <div>
+                    <p class="eyebrow">Dashboard</p>
+                    <h2 id="welcomeTitle">Welcome</h2>
+                </div>
+                <div class="status-pill" id="sessionStatus">Not logged in</div>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card"><span id="appointmentCount">0</span><small>Appointments</small></div>
+                <div class="stat-card"><span id="notificationCount">0</span><small>Notifications</small></div>
+                <div class="stat-card"><span id="doctorCount">0</span><small>Doctors</small></div>
+            </div>
+
+            <div class="workspace-grid">
+                <section class="panel workflow-panel" id="patientTools">
+                    <nav class="legacy-nav">
+                        <span class="legacy-nav-link">Home</span>
+                        <span class="legacy-nav-link active">Book Appointment</span>
+                        <span class="legacy-nav-link">Medical Records</span>
+                        <span class="legacy-nav-link">Profile</span>
+                        <span class="legacy-nav-link">Notifications</span>
+                    </nav>
+                    <h2 class="legacy-page-title">Book an Appointment</h2>
+                    <div class="booking-steps">
+                        <div class="booking-step active">
+                            <div class="step-number">1</div>
+                            <div class="step-label">Select Doctor</div>
+                        </div>
+                        <div class="booking-step active">
+                            <div class="step-number">2</div>
+                            <div class="step-label">Choose Date & Time</div>
+                        </div>
+                        <div class="booking-step">
+                            <div class="step-number">3</div>
+                            <div class="step-label">Confirm Details</div>
+                        </div>
+                    </div>
+                    <div class="legacy-info-box">
+                        <h3>Appointment Booking Information</h3>
+                        <p>Please select a doctor, preferred date, and time for your appointment. Be sure to include the reason for your visit so we can better prepare for your appointment.</p>
+                        <p>After booking, you'll receive a confirmation notification. You can always cancel your appointment from your dashboard if needed.</p>
+                    </div>
+                    <form id="appointmentForm" class="compact-form">
+                        <label>Doctor<select name="doctorId" id="doctorSelect" required></select></label>
+                        <div class="calendar-shell">
+                            <div class="calendar-toolbar">
+                                <button class="icon-button" id="patientPrevMonth" type="button" title="Previous month">‹</button>
+                                <strong id="patientCalendarTitle"></strong>
+                                <button class="icon-button" id="patientNextMonth" type="button" title="Next month">›</button>
+                            </div>
+                            <div class="calendar-grid calendar-weekdays">
+                                <span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span>
+                            </div>
+                            <div class="calendar-grid" id="patientCalendar"></div>
+                        </div>
+                        <input type="hidden" name="date" id="bookingDate" required>
+                        <div class="selected-slot" id="selectedDateText">Choose a day from the calendar</div>
+                        <div class="schedule-board" id="scheduleBoard">
+                            <p class="empty">Choose a doctor and date to see available times.</p>
+                        </div>
+                        <input type="hidden" name="time" id="selectedTime">
+                        <div class="selected-slot" id="selectedSlotText">No time selected</div>
+                        <label>Nurse<select name="nurseId" id="nurseSelect"></select></label>
+                        <label>Reason<textarea name="reason" rows="3" placeholder="Reason for visit"></textarea></label>
+                        <button class="button primary" id="bookButton" type="submit" disabled>Book appointment</button>
+                    </form>
+                    <section class="legacy-calendar-card patient-notifications-card">
+                        <div class="legacy-calendar-head">
+                            <div>
+                                <h3>Care Notifications</h3>
+                                <p>Messages from nurses and doctors appear here.</p>
+                            </div>
+                            <button class="button secondary" id="refreshPatientNotificationsButton" type="button">Refresh notifications</button>
+                        </div>
+                        <div class="list" id="patientNotificationsList"></div>
+                    </section>
+                </section>
+
+                <section class="panel workflow-panel" id="doctorTools">
+                    <nav class="legacy-nav">
+                        <button class="legacy-nav-link active" id="doctorScheduleTab" type="button">My Schedule</button>
+                        <button class="legacy-nav-link" id="doctorReportsTab" type="button">Reports</button>
+                    </nav>
+                    <div id="doctorSchedulePanel">
+                        <h2 class="legacy-page-title">Manage Your Schedule</h2>
+                        <section class="legacy-calendar-card">
+                            <div class="legacy-calendar-head">
+                                <div>
+                                    <h3>Mark Your Available Slots</h3>
+                                    <p>Click a time slot to mark yourself as available. Green means available. Red means booked.</p>
+                                </div>
+                                <div class="calendar-toolbar">
+                                    <button class="icon-button" id="doctorPrevWeek" type="button" title="Previous week">‹</button>
+                                    <strong id="doctorWeekTitle"></strong>
+                                    <button class="icon-button" id="doctorNextWeek" type="button" title="Next week">›</button>
+                                </div>
+                            </div>
+                            <div class="weekly-slot-grid" id="doctorSlotGrid"></div>
+                        </section>
+                    </div>
+                    <div id="doctorReportsPanel" hidden>
+                        <h2 class="legacy-page-title">Reports</h2>
+                        <section class="legacy-calendar-card">
+                            <div class="legacy-calendar-head">
+                                <div>
+                                    <h3>Appointment Reports</h3>
+                                    <p>Live report data from the Spring Boot reports API.</p>
+                                </div>
+                                <button class="button secondary" id="refreshReportsButton" type="button">Refresh reports</button>
+                            </div>
+                            <div class="report-grid" id="doctorReportGrid"></div>
+                        </section>
+                    </div>
+                    <section class="legacy-calendar-card doctor-records-card">
+                        <div class="legacy-calendar-head">
+                            <div>
+                                <h3>Medical Records</h3>
+                                <p>Create patient medical records after visits.</p>
+                            </div>
+                        </div>
+                        <form id="recordForm" class="compact-form">
+                            <label>Patient<select name="patientId" id="patientSelect" required></select></label>
+                            <label>Diagnosis<textarea name="diagnosis" rows="2"></textarea></label>
+                            <label>Treatment<textarea name="treatment" rows="2"></textarea></label>
+                            <label>Notes<textarea name="notes" rows="2"></textarea></label>
+                            <button class="button secondary" type="submit">Create medical record</button>
+                        </form>
+                    </section>
+                </section>
+
+                <section class="panel workflow-panel" id="nurseTools">
+                    <nav class="legacy-nav">
+                        <span class="legacy-nav-link active">Patient Queue</span>
+                        <span class="legacy-nav-link">Care Messages</span>
+                    </nav>
+                    <h2 class="legacy-page-title">Nurse Station</h2>
+                    <section class="legacy-calendar-card">
+                        <div class="legacy-calendar-head">
+                            <div>
+                                <h3>Patient Queue</h3>
+                                <p>Review scheduled patients, check them in, and coordinate with doctors and patients.</p>
+                            </div>
+                            <button class="button secondary" id="refreshNurseQueueButton" type="button">Refresh queue</button>
+                        </div>
+                        <div class="nurse-queue" id="nurseQueueList"></div>
+                    </section>
+                    <section class="legacy-calendar-card">
+                        <div class="legacy-calendar-head">
+                            <div>
+                                <h3>Send Care Message</h3>
+                                <p>Send a notification to a patient or doctor.</p>
+                            </div>
+                        </div>
+                        <form id="nurseMessageForm" class="compact-form">
+                            <label>Recipient<select name="recipientId" id="nurseRecipientSelect" required></select></label>
+                            <label>Related appointment<select name="appointmentId" id="nurseAppointmentSelect"></select></label>
+                            <label>Message<textarea name="message" rows="3" required placeholder="Example: Please arrive 10 minutes early for check-in."></textarea></label>
+                            <button class="button primary" type="submit">Send notification</button>
+                        </form>
+                    </section>
+                </section>
+
+                <section class="panel list-panel" id="appointments">
+                    <div class="panel-title">
+                        <h3>Appointments</h3>
+                        <button class="icon-button" id="refreshButton" type="button" title="Refresh">↻</button>
+                    </div>
+                    <div class="list" id="appointmentsList"></div>
+                </section>
+
+                <section class="panel list-panel">
+                    <div class="panel-title">
+                        <h3>Notifications</h3>
+                    </div>
+                    <div class="list" id="notificationsList"></div>
+                </section>
+            </div>
+        </section>
+    </main>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script src="/app.js"></script>
+</body>
+</html>
